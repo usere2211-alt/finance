@@ -133,10 +133,6 @@ def home():
 
     return render_template('home.html', stats=stats)
 
-@app.template_filter('inr')
-def format_inr(value):
-    return format_currency(value, 'INR', locale='en_IN')
-    
 @app.route('/expenses')
 def expenses():
     init_csv(EXPENSES_FILE, ['date', 'amount', 'description', 'category'])
@@ -555,6 +551,11 @@ def delete_budget(category):
 
     return redirect('/budgets')
 
+@app.template_filter('inr')
+def format_inr(value):
+    return format_currency(value, 'INR', locale='en_IN')
+
+
 @app.route('/export/expenses')
 def export_expenses():
     """Export expenses as CSV"""
@@ -674,6 +675,161 @@ def test_filter():
     </ul>
     """
 
+@app.route('/chat', methods=['POST'])
+def chat():
+    """AI-powered finance chatbot"""
+    try:
+        user_message = request.json.get('message', '').lower()
+
+        # Get financial data
+        total_expenses = calculate_total(EXPENSES_FILE)
+        total_income = calculate_total(INCOME_FILE)
+        balance = total_income - total_expenses
+        category_breakdown = get_category_breakdown()
+        budget_status = get_budget_status()
+        ml_prediction = predict_next_month_ml()
+        simple_prediction = predict_next_month_spending()
+
+        # Pattern matching for responses
+        response = generate_response(user_message, {
+            'total_expenses': total_expenses,
+            'total_income': total_income,
+            'balance': balance,
+            'category_breakdown': category_breakdown,
+            'budget_status': budget_status,
+            'ml_prediction': ml_prediction,
+            'simple_prediction': simple_prediction
+        })
+
+        return {'response': response}
+    except Exception as e:
+        return {'response': f"Sorry, I encountered an error: {str(e)}"}, 500
+
+
+def generate_response(message, data):
+    """Generate intelligent responses based on user message"""
+
+    # Format currency
+    def format_amount(amount):
+        if amount >= 10000000:
+            return f"₹{amount/10000000:.2f} Cr"
+        elif amount >= 100000:
+            return f"₹{amount/100000:.2f} L"
+        elif amount >= 1000:
+            return f"₹{amount:,.2f}"
+        else:
+            return f"₹{amount:.2f}"
+
+    # Greeting
+    if any(word in message for word in ['hello', 'hi', 'hey', 'start']):
+        return "👋 Hello! I'm your AI Finance Assistant! I can help you with:\n\n💰 Check spending and budgets\n📊 View predictions\n💡 Get financial tips\n\nJust ask me anything!"
+
+    # Total spending
+    if any(word in message for word in ['total', 'spent', 'spending', 'expense']):
+        if 'food' in message:
+            food_spending = data['category_breakdown'].get('Food', 0)
+            return f"🍔 You've spent {format_amount(food_spending)} on food. "
+        elif 'transport' in message:
+            transport_spending = data['category_breakdown'].get('Transport', 0)
+            return f"🚗 You've spent {format_amount(transport_spending)} on transportation. "
+        else:
+            return f"📊 Your total spending is {format_amount(data['total_expenses'])}. Your income is {format_amount(data['total_income'])}, leaving you with a balance of {format_amount(data['balance'])}."
+
+    # Budget status
+    if any(word in message for word in ['budget', 'limit', 'over']):
+        if not data['budget_status']:
+            return "💡 You haven't set any budgets yet! Set a budget to track your spending limits."
+
+        response = "📋 Here's your budget status:\n\n"
+        for category, status in data['budget_status'].items():
+            emoji = "✅" if status['percentage'] < 70 else "⚠️" if status['percentage'] < 100 else "🚨"
+            response += f"{emoji} {category}: {status['percentage']:.0f}% used ({format_amount(status['remaining'])} remaining)\n"
+        return response
+
+    # Predictions
+    if any(word in message for word in ['predict', 'next month', 'future', 'forecast']):
+        difference = data['ml_prediction'] - data['simple_prediction']
+        trend = "increase" if difference > 1000 else "decrease" if difference < -1000 else "stay similar"
+
+        return f"🤖 Based on ML analysis, I predict you'll spend {format_amount(data['ml_prediction'])} next month.\n\n📈 Your spending will likely {trend}. {'Consider reviewing your budget!' if difference > 1000 else 'Great job managing your finances!' if difference < -1000 else 'Keep up the consistent spending!'}"
+
+    # Category breakdown
+    if any(word in message for word in ['category', 'categories', 'breakdown', 'where']):
+        if not data['category_breakdown']:
+            return "📭 No expenses recorded yet. Start adding expenses to see breakdown!"
+
+        response = "📊 Your spending by category:\n\n"
+        sorted_categories = sorted(data['category_breakdown'].items(), key=lambda x: x[1], reverse=True)
+        for category, amount in sorted_categories[:5]:
+            percentage = (amount / data['total_expenses'] * 100) if data['total_expenses'] > 0 else 0
+            response += f"• {category}: {format_amount(amount)} ({percentage:.1f}%)\n"
+        return response
+
+    # Top spending
+    if any(word in message for word in ['top', 'most', 'highest', 'biggest']):
+        if not data['category_breakdown']:
+            return "📭 No expenses recorded yet!"
+
+        top_category = max(data['category_breakdown'], key=data['category_breakdown'].get)
+        top_amount = data['category_breakdown'][top_category]
+        percentage = (top_amount / data['total_expenses'] * 100) if data['total_expenses'] > 0 else 0
+
+        return f"🏆 Your top spending category is {top_category} with {format_amount(top_amount)} ({percentage:.1f}% of total spending)."
+
+    # Balance
+    if any(word in message for word in ['balance', 'left', 'remaining', 'save']):
+        if data['balance'] > 0:
+            return f"💰 You have {format_amount(data['balance'])} remaining after expenses. Great job saving!"
+        elif data['balance'] < 0:
+            return f"⚠️ You're {format_amount(abs(data['balance']))} over your income. Consider reducing expenses!"
+        else:
+            return "💰 Your income and expenses are balanced."
+
+    # Tips
+    if any(word in message for word in ['tip', 'advice', 'help', 'suggestion']):
+        tips = [
+            "💡 Track expenses daily to avoid surprises at month-end",
+            "💡 Set budget alerts when you reach 80% of your limit",
+            "💡 Review and cancel unused subscriptions",
+            "💡 Use the 50/30/20 rule: 50% needs, 30% wants, 20% savings",
+            "💡 Compare prices before making large purchases"
+        ]
+        import random
+        return "Here are some financial tips:\n\n" + "\n".join(random.sample(tips, 3))
+
+    # Income
+    if 'income' in message:
+        return f"💵 Your total income is {format_amount(data['total_income'])}."
+
+    # Default response
+    return "🤔 I'm not sure I understand. Try asking about:\n\n• Total spending\n• Budget status\n• Predictions\n• Category breakdown\n• Financial tips\n\nOr just say 'hello' to see what I can do!"
+
+@app.route('/test_chat')
+def test_chat():
+    # Simulate a chat message
+    test_messages = [
+        "hello",
+        "total spending",
+        "budget status",
+        "predict next month",
+        "tips"
+    ]
+
+    results = []
+    for msg in test_messages:
+        from flask import json
+        with app.test_request_context(
+            '/chat',
+            method='POST',
+            data=json.dumps({'message': msg}),
+            content_type='application/json'
+        ):
+            response = chat()
+            results.append(f"<h3>User: {msg}</h3><p>{response[0]['response']}</p><hr>")
+
+    return ''.join(results)
 
 if __name__ == "__main__":
-    app.run(host='0.0.0.0', port=8080, debug=True)
+    
+    port = int(os.environ.get('PORT', 8080))
+    app.run(host='0.0.0.0', port=port, debug=False)

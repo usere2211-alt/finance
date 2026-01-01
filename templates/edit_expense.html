@@ -1,100 +1,185 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Edit Expense</title>
+    <title>Edit Expense - Finance Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        * {
             margin: 0;
-            padding: 20px;
-            min-height: 100vh;
+            padding: 0;
+            box-sizing: border-box;
         }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
         .container {
             max-width: 600px;
-            margin: 50px auto;
-            background: white;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
             padding: 40px;
-            border-radius: 15px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            animation: fadeInUp 0.5s ease;
         }
+        
         h1 {
             color: #e74c3c;
             text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+            font-weight: 700;
         }
+        
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
         }
+        
         label {
             display: block;
-            margin-bottom: 5px;
-            color: #333;
-            font-weight: bold;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 14px;
         }
+        
         input, select {
             width: 100%;
-            padding: 12px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            font-size: 16px;
-            box-sizing: border-box;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
         }
-        button {
-            background: #e74c3c;
-            color: white;
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #e74c3c;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+        
+        button, .cancel-btn {
+            flex: 1;
             padding: 15px 30px;
             border: none;
-            border-radius: 8px;
+            border-radius: 10px;
             font-size: 16px;
-            font-weight: bold;
+            font-weight: 600;
             cursor: pointer;
-            width: 100%;
-        }
-        button:hover {
-            background: #c0392b;
-        }
-        .back-link {
-            display: inline-block;
-            margin-top: 20px;
-            color: #667eea;
+            transition: all 0.3s ease;
+            text-align: center;
             text-decoration: none;
-            font-weight: bold;
+            display: inline-block;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+        }
+        
+        .cancel-btn {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .cancel-btn:hover {
+            background: #7f8c8d;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(127, 140, 141, 0.3);
+        }
+        
+        .info-box {
+            background: rgba(52, 152, 219, 0.1);
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+        
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 25px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>✏️ Edit Expense</h1>
+        
+        <div class="info-box">
+            💡 Tip: Update the details below to modify this expense entry
+        </div>
 
         <form method="POST" action="/edit_expense/{{ index }}">
             <div class="form-group">
-                <label>Amount ($)</label>
-                <input type="number" name="amount" step="0.01" 
-                       value="{{ expense.amount }}" required>
+                <label>Amount (₹)</label>
+                <input type="number" name="amount" step="0.01" min="0.01"
+                       value="{{ expense.amount }}" required placeholder="500.00">
             </div>
 
             <div class="form-group">
                 <label>Description</label>
                 <input type="text" name="description" 
-                       value="{{ expense.description }}" required>
+                       value="{{ expense.description }}" required placeholder="Grocery shopping" maxlength="100">
             </div>
 
             <div class="form-group">
                 <label>Category</label>
                 <select name="category" required>
-                    <option value="Food" {% if expense.category == 'Food' %}selected{% endif %}>Food & Dining</option>
-                    <option value="Transport" {% if expense.category == 'Transport' %}selected{% endif %}>Transportation</option>
-                    <option value="Shopping" {% if expense.category == 'Shopping' %}selected{% endif %}>Shopping</option>
-                    <option value="Entertainment" {% if expense.category == 'Entertainment' %}selected{% endif %}>Entertainment</option>
-                    <option value="Bills" {% if expense.category == 'Bills' %}selected{% endif %}>Bills & Utilities</option>
-                    <option value="Other" {% if expense.category == 'Other' %}selected{% endif %}>Other</option>
+                    <option value="Food" {% if expense.category == 'Food' %}selected{% endif %}>🍔 Food & Dining</option>
+                    <option value="Transport" {% if expense.category == 'Transport' %}selected{% endif %}>🚗 Transportation</option>
+                    <option value="Shopping" {% if expense.category == 'Shopping' %}selected{% endif %}>🛍️ Shopping</option>
+                    <option value="Entertainment" {% if expense.category == 'Entertainment' %}selected{% endif %}>🎬 Entertainment</option>
+                    <option value="Bills" {% if expense.category == 'Bills' %}selected{% endif %}>💡 Bills & Utilities</option>
+                    <option value="Other" {% if expense.category == 'Other' %}selected{% endif %}>📌 Other</option>
                 </select>
             </div>
 
-            <button type="submit">💾 Save Changes</button>
+            <div class="button-group">
+                <a href="/expenses" class="cancel-btn">❌ Cancel</a>
+                <button type="submit">💾 Save Changes</button>
+            </div>
         </form>
-
-        <a href="/expenses" class="back-link">← Cancel</a>
     </div>
 </body>
 </html>

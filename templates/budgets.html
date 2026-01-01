@@ -1,196 +1,413 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Budget Tracker</title>
+    <title>Budget Tracker - Finance Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        * {
             margin: 0;
-            padding: 20px;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px 20px;
             min-height: 100vh;
         }
+        
         .container {
-            max-width: 900px;
-            margin: 50px auto;
-            background: white;
-            padding: 40px;
-            border-radius: 15px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 1000px;
+            margin: 0 auto;
         }
-        h1 {
-            color: #667eea;
+        
+        .header {
             text-align: center;
+            color: white;
             margin-bottom: 40px;
+            animation: fadeInDown 0.6s ease;
         }
-        .form-section {
-            background: #f8f9fa;
-            padding: 25px;
-            border-radius: 12px;
+        
+        .header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        /* Form Card */
+        .form-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 30px;
             margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            animation: fadeInUp 0.6s ease 0.1s both;
         }
+        
+        .form-card h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
         .form-row {
-            display: flex;
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
             gap: 15px;
             align-items: flex-end;
         }
+        
         .form-group {
-            flex: 1;
+            display: flex;
+            flex-direction: column;
         }
+        
         label {
-            display: block;
-            margin-bottom: 5px;
-            color: #333;
-            font-weight: bold;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 14px;
         }
+        
         input, select {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            font-size: 16px;
-            box-sizing: border-box;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
         }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
         button {
-            background: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             padding: 12px 30px;
             border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
             cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
         }
+        
         button:hover {
-            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
         }
-        .budget-item {
-            background: white;
-            border: 2px solid #e0e0e0;
-            border-radius: 12px;
-            padding: 20px;
+        
+        /* Budget Cards */
+        .budgets-section {
+            animation: fadeInUp 0.6s ease 0.2s both;
+        }
+        
+        .section-title {
+            color: white;
+            font-size: 22px;
+            font-weight: 600;
             margin-bottom: 20px;
         }
+        
+        .budget-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .budget-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+        
         .budget-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 15px;
+            margin-bottom: 20px;
         }
+        
         .budget-category {
             font-size: 20px;
-            font-weight: bold;
-            color: #333;
+            font-weight: 700;
+            color: #2c3e50;
         }
-        .budget-amounts {
-            display: flex;
-            gap: 20px;
-            font-size: 14px;
-            color: #666;
-            margin-bottom: 10px;
+        
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
         }
-        .progress-bar-container {
+        
+        .delete-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        .budget-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .stat-box {
+            text-align: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .progress-container {
             background: #e0e0e0;
             border-radius: 10px;
-            height: 25px;
+            height: 30px;
             overflow: hidden;
             position: relative;
         }
+        
         .progress-bar {
             height: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
             color: white;
-            font-weight: bold;
-            transition: width 0.3s ease;
+            font-weight: 700;
+            font-size: 14px;
+            transition: width 0.5s ease;
         }
+        
         .progress-bar.green {
             background: linear-gradient(90deg, #27ae60, #2ecc71);
         }
+        
         .progress-bar.yellow {
             background: linear-gradient(90deg, #f39c12, #f1c40f);
         }
+        
         .progress-bar.red {
             background: linear-gradient(90deg, #e74c3c, #c0392b);
         }
-        .delete-btn {
-            background: #e74c3c;
-            color: white;
-            padding: 8px 15px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 14px;
+        
+        .empty-state {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
         }
+        
+        .empty-state p {
+            color: #7f8c8d;
+            font-size: 16px;
+        }
+        
         .back-link {
             display: inline-block;
-            margin-top: 20px;
+            margin-top: 30px;
+            background: rgba(255, 255, 255, 0.95);
             color: #667eea;
+            padding: 15px 30px;
             text-decoration: none;
-            font-weight: bold;
+            border-radius: 12px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            animation: fadeInUp 0.6s ease 0.3s both;
+        }
+        
+        .back-link:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .budget-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .budget-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+        }
+        
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>💰 Budget Tracker</h1>
+        <!-- Header -->
+        <div class="header">
+            <h1>💰 Budget Tracker</h1>
+            <p>Set limits, track spending, and stay on target</p>
+        </div>
 
         <!-- Set Budget Form -->
-        <div class="form-section">
-            <h3 style="margin-top: 0;">Set Budget Limit</h3>
+        <div class="form-card">
+            <h3>📝 Set Budget Limit</h3>
             <form method="POST" action="/set_budget">
                 <div class="form-row">
                     <div class="form-group">
                         <label>Category</label>
                         <select name="category" required>
-                            <option value="Food">Food & Dining</option>
-                            <option value="Transport">Transportation</option>
-                            <option value="Shopping">Shopping</option>
-                            <option value="Entertainment">Entertainment</option>
-                            <option value="Bills">Bills & Utilities</option>
-                            <option value="Other">Other</option>
+                            <option value="Food">🍔 Food & Dining</option>
+                            <option value="Transport">🚗 Transportation</option>
+                            <option value="Shopping">🛍️ Shopping</option>
+                            <option value="Entertainment">🎬 Entertainment</option>
+                            <option value="Bills">💡 Bills & Utilities</option>
+                            <option value="Other">📌 Other</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Monthly Budget ($)</label>
-                        <input type="number" name="budget" step="0.01" required placeholder="500.00">
+                        <label>Monthly Budget (₹)</label>
+                        <input type="number" name="budget" step="0.01" min="1" required placeholder="10000.00">
                     </div>
-                    <button type="submit">Set Budget</button>
+                    <button type="submit">💾 Set Budget</button>
                 </div>
             </form>
         </div>
 
-        <!-- Budget Status -->
-        <h3>Budget Overview</h3>
-        {% if budget_status %}
-            {% for category, status in budget_status.items() %}
-            <div class="budget-item">
-                <div class="budget-header">
-                    <div class="budget-category">{{ category }}</div>
-                    <a href="/delete_budget/{{ category }}" class="delete-btn" 
-                       onclick="return confirm('Delete this budget?')">🗑️ Delete</a>
-                </div>
+        <!-- Budget Overview -->
+        <div class="budgets-section">
+            <h2 class="section-title">📊 Budget Overview</h2>
+            {% if budget_status %}
+                {% for category, status in budget_status.items() %}
+                <div class="budget-card">
+                    <div class="budget-header">
+                        <div class="budget-category">{{ category }}</div>
+                        <a href="/delete_budget/{{ category }}" class="delete-btn" 
+                           onclick="return confirm('Are you sure you want to delete this budget?')">
+                            🗑️ Delete
+                        </a>
+                    </div>
 
-                <div class="budget-amounts">
-                    <span><strong>Spent:</strong> ${{ "%.2f"|format(status.spent) }}</span>
-                    <span><strong>Budget:</strong> ${{ "%.2f"|format(status.budget) }}</span>
-                    <span><strong>Remaining:</strong> ${{ "%.2f"|format(status.remaining) }}</span>
-                </div>
+                    <div class="budget-stats">
+                        <div class="stat-box">
+                            <div class="stat-label">Spent</div>
+                            <div class="stat-value" data-amount="{{ status.spent }}">₹{{ "{:,.2f}".format(status.spent) }}</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Budget</div>
+                            <div class="stat-value" data-amount="{{ status.budget }}">₹{{ "{:,.2f}".format(status.budget) }}</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Remaining</div>
+                            <div class="stat-value" data-amount="{{ status.remaining }}">₹{{ "{:,.2f}".format(status.remaining) }}</div>
+                        </div>
+                    </div>
 
-                <div class="progress-bar-container">
-                    <div class="progress-bar {{ status.color }}" 
-                         style="width: {{ [status.percentage, 100]|min }}%">
-                        {{ "%.0f"|format(status.percentage) }}%
+                    <div class="progress-container">
+                        <div class="progress-bar {{ status.color }}" 
+                             style="width: {{ [status.percentage, 100]|min }}%">
+                            {{ "%.0f"|format(status.percentage) }}%
+                        </div>
                     </div>
                 </div>
-            </div>
-            {% endfor %}
-        {% else %}
-            <p style="text-align: center; color: #999;">No budgets set yet. Add your first budget above!</p>
-        {% endif %}
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <p>📭 No budgets set yet. Create your first budget above to start tracking!</p>
+                </div>
+            {% endif %}
+        </div>
 
         <a href="/" class="back-link">← Back to Dashboard</a>
     </div>
+    
+    <script>
+        // Indian Currency Formatter
+        function formatIndianCurrency(amount) {
+            const absAmount = Math.abs(amount);
+            
+            if (absAmount >= 10000000) {
+                return '₹' + (amount / 10000000).toFixed(2) + ' Cr';
+            } else if (absAmount >= 100000) {
+                return '₹' + (amount / 100000).toFixed(2) + ' L';
+            } else if (absAmount >= 1000) {
+                return '₹' + amount.toLocaleString('en-IN', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            } else {
+                return '₹' + amount.toFixed(2);
+            }
+        }
+        
+        // Apply formatting on load
+        window.addEventListener('load', function() {
+            document.querySelectorAll('.stat-value[data-amount]').forEach(el => {
+                const amount = parseFloat(el.dataset.amount);
+                el.textContent = formatIndianCurrency(amount);
+            });
+        });
+    </script>
 </body>
 </html>
